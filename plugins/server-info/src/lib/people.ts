@@ -71,20 +71,21 @@ export function relationsIn(guildId: string, kind: 'friends' | 'blocked'): strin
 }
 
 /**
- * @description Asks Discord whether each of your friends and blocked users is in a server, so large servers, which load only some members, still list them.
+ * @description Asks Discord for these users' membership of a server, so large servers, which load only some members, still have them and their roles.
  * @param guildId The server's id.
+ * @param userIds The users to ask about.
  */
-export function requestRelations(guildId: string): void {
+export function requestMembersFor(guildId: string, userIds: string[]): void {
 	try {
 		const request = metro.findByProps('requestMembersById')?.requestMembersById;
 
 		if (typeof request !== 'function') {
-			logger.warn('Loading friends skipped: Discord moved requestMembersById.');
+			logger.warn('Loading members skipped: Discord moved requestMembersById.');
 
 			return;
 		}
 
-		const ids = [...new Set([...relationIds('friends'), ...relationIds('blocked')])];
+		const ids = [...new Set(userIds)];
 
 		// The gateway takes at most 100 ids per request.
 		for (let start = 0; start < ids.length; start += REQUEST_SIZE) {
@@ -96,11 +97,26 @@ export function requestRelations(guildId: string): void {
 }
 
 /**
+ * @description Asks Discord whether each of your friends and blocked users, and the owner, is in a server.
+ * @param guildId The server's id.
+ * @param ownerId The server's owner.
+ */
+export function requestRelations(guildId: string, ownerId?: string): void {
+	requestMembersFor(guildId, [
+		...(ownerId ? [ownerId] : []),
+		...relationIds('friends'),
+		...relationIds('blocked'),
+	]);
+}
+
+/**
  * @description Opens a user's profile.
  * @param userId The user's id.
  * @param guildId The server to show the profile in.
  */
 export function openProfile(userId: string, guildId: string): void {
+	// The profile lists roles only once Discord has the user's membership of this server.
+	requestMembersFor(guildId, [userId]);
 	metro.findByProps('showUserProfile')?.showUserProfile({ userId, guildId });
 }
 
