@@ -1,0 +1,17 @@
+{
+	"id": "thebubster.server-info",
+	"name": "Server Info",
+	"description": "Shows a server's owner, creation date, members, roles, boosts and more from its long-press menu.",
+	"authors": [
+		{
+			"name": "thebubster",
+			"id": "0"
+		}
+	],
+	"version": "1.0.0",
+	"main": "index.tsx",
+	"icon": "CircleInformationIcon",
+	"unbound": {
+		"min": "1.0.0"
+	}
+}

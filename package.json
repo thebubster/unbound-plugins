@@ -1,25 +1,21 @@
 {
-	"name": "unbound-plugins",
+	"name": "server-info",
 	"version": "1.0.0",
-	"description": "Unbound plugins.",
-	"main": "index.js",
+	"private": true,
+	"type": "module",
+	"workspaces": [
+		"plugins/*",
+		"themes/*"
+	],
 	"scripts": {
-		"build": "node build.mjs"
+		"dev": "ubd dev",
+		"build": "ubd build"
 	},
-	"keywords": [],
 	"devDependencies": {
-		"@react-native-clipboard/clipboard": "^1.16.1",
-		"@rollup/plugin-json": "^6.1.0",
-		"@rollup/plugin-node-resolve": "^16.0.0",
-		"@swc/core": "^1.16.32",
-		"@types/react": "^19.0.8",
-		"@unbound-mod/types": "^0.0.1",
-		"moment": "^2.30.1",
-		"react-native": "^0.77.0",
-		"react-native-reanimated": "^3.16.7",
-		"rollup": "^4.32.0",
-		"rollup-plugin-swc3": "^0.12.1",
-		"rollup-plugin-typescript-paths": "^1.5.0",
-		"typescript": "^5.9.3"
+		"@unbound-app/cli": "latest"
+	},
+	"overrides": {
+		"@swc/core": "1.16.22",
+		"rollup-plugin-swc3": "0.12.2"
 	}
 }

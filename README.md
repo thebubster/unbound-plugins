@@ -1,15 +1,28 @@
-# unbound-plugins
+# Server Info
 
-Plugins for [Unbound](https://github.com/unbound-app) (Discord iOS).
+Shows a server's owner, creation date, members, roles, boosts and more from its long-press menu.
 
-## Plugins
+An [Unbound](https://unbound.rip) addon workspace scaffolded with `ubd create`.
 
-### ServerInfo
-Port of Vencord's ServerInfo plugin. Run `/serverinfo` (optionally with a server `id`) to see the server's name, ID, creation date, owner, member/role/channel counts, description, vanity URL, verification/NSFW/2FA levels, boosts and features. Includes a "Copy ID" button.
+## Development
+
+```sh
+bun install
+bun run dev
+```
+
+`ubd dev` watches every addon under `plugins/` and `themes/`, rebuilding the one you change.
 
 ## Building
 
 ```sh
-npm install --legacy-peer-deps
-npm run build   # outputs to dist/<plugin>/
+bun run build
 ```
+
+Builds every addon once into its `dist/` directory.
+
+## Learn more
+
+- Plugins: https://docs.unbound.rip/plugins/introduction
+- Themes: https://docs.unbound.rip/themes/introduction
+- Manifest reference: https://unbound.rip/docs/developer/publishing/manifest
