@@ -1,21 +1,33 @@
 # unbound-plugins
 
-Plugins for [Unbound](https://github.com/unbound-app) (Discord iOS).
+Plugins for [Unbound](https://unbound.rip) (Discord iOS and Android).
 
 ## Plugins
 
 | Plugin | Description | Install URL |
 | --- | --- | --- |
-| [ServerInfo](#serverinfo) | View info about a server via `/serverinfo` | `https://raw.githubusercontent.com/thebubster/unbound-plugins/dist/server-info/manifest.json` |
+| [Server Info](#server-info) | A server's details, owner, and which of your friends are in it | `https://raw.githubusercontent.com/thebubster/unbound-plugins/dist/server-info/manifest.json` |
 
-To install, open Unbound → Plugins → Install and paste the plugin's URL.
+To install, open Unbound → Plugins → **+** → **Install from URL** and paste the plugin's URL. Plugins install turned off, so switch it on afterwards.
 
-### ServerInfo
-Port of Vencord's ServerInfo plugin. Run `/serverinfo` (optionally with a server `id`) to see the server's name, ID, creation date, owner, member/role/channel counts, description, vanity URL, verification/NSFW/2FA levels, boosts and features. Includes a "Copy ID" button.
+### Server Info
 
-## Building
+After Vencord's ServerInfo plugin. Long-press a server and pick **Server Info**:
+
+- **Info:** the server's icon, name, owner and details (ID, creation date, member, role and channel counts, boosts, vanity URL, verification, explicit content and 2FA levels, features). Tap a detail to copy it.
+- **Friends** and **Blocked:** which of your friends and blocked users are in the server. Tap anyone, or the owner, to open their profile.
+
+## Development
 
 ```sh
-npm install --legacy-peer-deps
-npm run build   # outputs to dist/<plugin>/
+bun install
+bun run dev    # watches and rebuilds the plugin you change
+bun run build  # builds every addon once into its dist/ directory
 ```
+
+The `dist` branch holds the built plugin that the install URL serves.
+
+## Learn more
+
+- Plugins: https://docs.unbound.rip/plugins/introduction
+- Manifest reference: https://unbound.rip/docs/developer/publishing/manifest
