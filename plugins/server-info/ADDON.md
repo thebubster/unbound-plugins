@@ -8,4 +8,4 @@ banner: media/banner.png
 - :eye: See the server's owner and which of your friends are in it. Tap anyone to open their profile.
 - :code-fork: After Vencord's ServerInfo plugin.
 
-The sheet lists the server's ID, creation date, when you joined, member, role and channel counts, boosts, description, vanity URL, language, verification, explicit content and 2FA levels, and features. A detail Discord has not loaded is left out. Friends and blocked users only appear once Discord has loaded them as members.
+The sheet lists the server's ID, creation date, when you joined, member, role and channel counts, boosts, description, vanity URL, language, verification, explicit content and 2FA levels, and features. A detail Discord has not loaded is left out.

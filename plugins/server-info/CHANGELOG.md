@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.2] - 2026-12-28
+
+### Fixed
+
+- Friends and Blocked now ask Discord for those users when the sheet opens, so they show in large servers that load only some members.
 ## [1.1.1] - 2026-12-28
 
 ### Fixed

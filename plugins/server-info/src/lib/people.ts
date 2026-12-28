@@ -14,6 +14,7 @@ export type Person = { id: string; name: string; username: string; avatar?: stri
 
 const AVATAR_SIZE = 64;
 const ICON_SIZE = 128;
+const REQUEST_SIZE = 100;
 
 function images(): Images | undefined {
 	return metro.findByProps('getUserAvatarURL', 'getGuildIconURL') as Images | undefined;
@@ -46,6 +47,17 @@ export function getGuildIcon(guild: GuildRecord): string | undefined {
 	return guild.icon ? images()?.getGuildIconURL({ ...guild, icon: guild.icon, size: ICON_SIZE }) : undefined;
 }
 
+function relationIds(kind: 'friends' | 'blocked'): string[] {
+	const relationships = flux.getStore('Relationship');
+
+	if (kind === 'friends') return relationships.getFriendIDs();
+
+	const list = (relationships as unknown as RelationshipList).getRelationships?.();
+	const ids = list instanceof Map ? [...list.keys()] : Object.keys(list ?? {});
+
+	return ids.filter((id) => relationships.isBlocked(id));
+}
+
 /**
  * @description Lists the people of one relationship who are members of a server.
  * @param guildId The server's id.
@@ -53,20 +65,34 @@ export function getGuildIcon(guild: GuildRecord): string | undefined {
  * @returns Their user ids.
  */
 export function relationsIn(guildId: string, kind: 'friends' | 'blocked'): string[] {
-	const relationships = flux.getStore('Relationship');
 	const members = flux.getStore('GuildMember');
-	let ids: string[];
 
-	if (kind === 'friends') {
-		ids = relationships.getFriendIDs();
-	} else {
-		const list = (relationships as unknown as RelationshipList).getRelationships?.();
+	return relationIds(kind).filter((id) => members.isMember(guildId, id));
+}
 
-		ids = list instanceof Map ? [...list.keys()] : Object.keys(list ?? {});
-		ids = ids.filter((id) => relationships.isBlocked(id));
+/**
+ * @description Asks Discord whether each of your friends and blocked users is in a server, so large servers, which load only some members, still list them.
+ * @param guildId The server's id.
+ */
+export function requestRelations(guildId: string): void {
+	try {
+		const request = metro.findByProps('requestMembersById')?.requestMembersById;
+
+		if (typeof request !== 'function') {
+			logger.warn('Loading friends skipped: Discord moved requestMembersById.');
+
+			return;
+		}
+
+		const ids = [...new Set([...relationIds('friends'), ...relationIds('blocked')])];
+
+		// The gateway takes at most 100 ids per request.
+		for (let start = 0; start < ids.length; start += REQUEST_SIZE) {
+			request(guildId, ids.slice(start, start + REQUEST_SIZE), false);
+		}
+	} catch (error) {
+		logger.error(`Failed to request members of ${guildId}:`, error);
 	}
-
-	return ids.filter((id) => members.isMember(guildId, id));
 }
 
 /**

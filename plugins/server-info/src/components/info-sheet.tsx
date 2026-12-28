@@ -8,7 +8,7 @@ import useStyles from '~/components/info-sheet.style';
 import PersonRow from '~/components/person-row';
 import { getDetails, getGuild } from '~/lib/guild';
 import type { DetailKey } from '~/lib/info';
-import { getGuildIcon, getPerson, loadUser, openProfile, relationsIn } from '~/lib/people';
+import { getGuildIcon, getPerson, loadUser, openProfile, relationsIn, requestRelations } from '~/lib/people';
 
 type Tab = 'info' | 'friends' | 'blocked';
 
@@ -73,6 +73,8 @@ export default function InfoSheet({ guildId, onClose }: InfoSheetProps) {
 	useEffect(() => {
 		if (guild?.ownerId && !owner) loadUser(guild.ownerId);
 	}, [guild?.ownerId, owner]);
+
+	useEffect(() => requestRelations(guildId), [guildId]);
 
 	const tabs: Tab[] = ['info', 'friends', 'blocked'];
 	const items = useMemo(
