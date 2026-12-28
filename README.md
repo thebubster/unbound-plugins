@@ -6,7 +6,7 @@ Plugins for [Unbound](https://github.com/unbound-app) (Discord iOS).
 
 | Plugin | Description | Install URL |
 | --- | --- | --- |
-| [ServerInfo](#serverinfo) | View info about a server via `/serverinfo` | `https://thebubster.github.io/unbound-plugins/ServerInfo/` |
+| [ServerInfo](#serverinfo) | View info about a server via `/serverinfo` | `https://raw.githubusercontent.com/thebubster/unbound-plugins/dist/server-info/manifest.json` |
 
 To install, open Unbound → Plugins → Install and paste the plugin's URL.
 
