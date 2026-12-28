@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.4] - 2026-12-28
+
+### Changed
+
+- The author's Discord ID is set.
+
+## [1.1.3] - 2026-12-28
+
+### Changed
+
+- The author shows as Bubster.
+
 ## [1.1.2] - 2026-12-28
 
 ### Fixed
