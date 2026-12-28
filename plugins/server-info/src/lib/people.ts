@@ -4,7 +4,12 @@ import { flux, metro } from '@unbound-app/api';
 import type { GuildRecord } from '~/lib/info';
 
 // UNKNOWN: Discord's relationship list and image helpers are not all in Unbound's typings.
-type RelationshipList = { getRelationships?: () => Record<string, number> | Map<string, number> };
+type RelationshipMap = Record<string, number> | Map<string, number>;
+type RelationshipList = {
+	getBlockedIDs?: () => string[];
+	getRelationships?: () => RelationshipMap;
+	getMutableRelationships?: () => RelationshipMap;
+};
 type Images = {
 	getUserAvatarURL(user: FluxUser, canAnimate?: boolean, size?: number): string;
 	getGuildIconURL(guild: { id: string; icon: string | null; size?: number }): string | undefined;
@@ -52,7 +57,13 @@ function relationIds(kind: 'friends' | 'blocked'): string[] {
 
 	if (kind === 'friends') return relationships.getFriendIDs();
 
-	const list = (relationships as unknown as RelationshipList).getRelationships?.();
+	const store = relationships as unknown as RelationshipList;
+	const blocked = store.getBlockedIDs?.();
+
+	if (Array.isArray(blocked)) return blocked;
+
+	// Builds without a blocked list: pick the blocked ones out of every relationship.
+	const list = store.getRelationships?.() ?? store.getMutableRelationships?.();
 	const ids = list instanceof Map ? [...list.keys()] : Object.keys(list ?? {});
 
 	return ids.filter((id) => relationships.isBlocked(id));
