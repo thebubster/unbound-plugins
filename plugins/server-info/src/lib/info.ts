@@ -1,6 +1,5 @@
 export type DetailKey =
 	| 'id'
-	| 'owner'
 	| 'created'
 	| 'joined'
 	| 'members'
@@ -25,6 +24,7 @@ export type Detail = { key: DetailKey; value: string } | { key: DetailKey; messa
 export type GuildRecord = {
 	id: string;
 	name: string;
+	icon?: string | null;
 	ownerId?: string;
 	description?: string | null;
 	vanityURLCode?: string | null;
@@ -40,7 +40,6 @@ export type GuildRecord = {
 };
 
 export type GuildFacts = {
-	ownerName?: string;
 	memberCount?: number;
 	channelCount?: number;
 };
@@ -111,7 +110,6 @@ export function describeGuild(
 	const joined = toDate(guild.joinedAt);
 	const features = guild.features ? [...guild.features].sort() : [];
 
-	add('owner', facts.ownerName ?? guild.ownerId);
 	add('created', created && formatDay(created));
 	add('joined', joined && formatDay(joined));
 	add('members', facts.memberCount?.toLocaleString());

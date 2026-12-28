@@ -37,9 +37,7 @@ export function getDetails(
 	guild: GuildRecord,
 	boostTier: (tier: number, count: number) => string,
 ): Detail[] {
-	const owner = guild.ownerId ? flux.getStore('User').getUser?.(guild.ownerId) : undefined;
 	const facts: GuildFacts = {
-		ownerName: owner ? (owner.globalName ?? owner.username) : undefined,
 		memberCount:
 			(flux.getStore('GuildMemberCount') as CountStore).getMemberCount?.(guild.id) ??
 			undefined,

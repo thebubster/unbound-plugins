@@ -15,6 +15,16 @@ declare module '@unbound-app/i18n' {
 		readonly ID: string;
 		/** Owner */
 		readonly OWNER: string;
+		/** Info */
+		readonly TAB_INFO: string;
+		/** Friends */
+		readonly TAB_FRIENDS: string;
+		/** Blocked */
+		readonly TAB_BLOCKED: string;
+		/** None of your friends are in this server, or Discord has not loaded them yet. */
+		readonly NO_FRIENDS: string;
+		/** You have not blocked anyone in this server, or Discord has not loaded them yet. */
+		readonly NO_BLOCKED: string;
 		/** Created */
 		readonly CREATED: string;
 		/** Joined */

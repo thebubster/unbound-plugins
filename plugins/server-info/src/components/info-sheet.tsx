@@ -1,16 +1,21 @@
-import { BottomSheets, GorhomSheet } from '@unbound-app/api/metro/components';
-import { assets, metro, toasts } from '@unbound-app/api';
+import { BottomSheets, Discord, GorhomSheet } from '@unbound-app/api/metro/components';
+import { assets, flux, metro, toasts } from '@unbound-app/api';
+import { Dimensions, Image, View } from 'react-native';
+import { useMemo, useState } from 'react';
 import { format, messages } from '@unbound-app/i18n';
 
 import useStyles from '~/components/info-sheet.style';
+import PersonRow from '~/components/person-row';
 import { getDetails, getGuild } from '~/lib/guild';
 import type { DetailKey } from '~/lib/info';
+import { getGuildIcon, getPerson, openProfile, relationsIn } from '~/lib/people';
+
+type Tab = 'info' | 'friends' | 'blocked';
 
 type InfoSheetProps = { guildId: string; onClose: () => void };
 
 const LABELS: Record<DetailKey, () => string> = {
 	id: () => messages.ID,
-	owner: () => messages.OWNER,
 	created: () => messages.CREATED,
 	joined: () => messages.JOINED,
 	members: () => messages.MEMBERS,
@@ -41,50 +46,123 @@ const levels = (): Record<string, string> => ({
 });
 
 /**
- * @description Lists what Discord reports about a server; pressing a row copies its value.
- * @param props The server's id.
+ * @description Shows a server's details, and which of your friends and blocked users are in it; pressing a person opens their profile.
+ * @param props The server's id and what closes the sheet.
  * @returns The sheet.
  */
-export default function InfoSheet({ guildId }: InfoSheetProps) {
+export default function InfoSheet({ guildId, onClose }: InfoSheetProps) {
 	const styles = useStyles();
-	const { ActionSheet, ActionSheetRow, BottomSheetTitleHeader } = BottomSheets;
+	const { ActionSheet, BottomSheetTitleHeader } = BottomSheets;
 	const { BottomSheetScrollView: ScrollView } = GorhomSheet;
 	const guild = getGuild(guildId);
 	const copy = assets.getIdByName('CopyIcon');
+	const [tab, setTab] = useState<Tab>('info');
+	const friends = flux.useStore(
+		[flux.getStore('Relationship'), flux.getStore('GuildMember')],
+		() => relationsIn(guildId, 'friends'),
+	);
+	const blocked = flux.useStore(
+		[flux.getStore('Relationship'), flux.getStore('GuildMember')],
+		() => relationsIn(guildId, 'blocked'),
+	);
+	const tabs: Tab[] = ['info', 'friends', 'blocked'];
+	const items = useMemo(
+		() => [
+			{ id: 'info', label: messages.TAB_INFO },
+			{ id: 'friends', label: `${messages.TAB_FRIENDS} (${friends.length})` },
+			{ id: 'blocked', label: `${messages.TAB_BLOCKED} (${blocked.length})` },
+		],
+		[friends.length, blocked.length],
+	);
+	const state = Discord.useSegmentedControlState({
+		items,
+		pageWidth: Dimensions.get('window').width,
+		defaultIndex: 0,
+		onSetActiveIndex(index: number) {
+			setTab(tabs[index] ?? 'info');
+		},
+	});
 
-	return (
-		<ActionSheet scrollable>
-			<BottomSheetTitleHeader title={guild?.name ?? messages.SERVER_INFO} />
-			<ScrollView contentContainerStyle={styles.body}>
-				<ActionSheetRow.Group>
-					{guild ? (
-						getDetails(guild, (tier, count) =>
-							format('BOOST_TIER', { tier, count }),
-						).map((detail) => {
+	function open(userId: string) {
+		onClose();
+		openProfile(userId, guildId);
+	}
+
+	function people(ids: string[], empty: string) {
+		return ids.length ? (
+			<Discord.TableRowGroup>
+				{ids.map((id) => (
+					<PersonRow key={id} id={id} person={getPerson(id)} onPress={() => open(id)} />
+				))}
+			</Discord.TableRowGroup>
+		) : (
+			<Discord.Text variant='text-sm/medium' color='text-muted' style={styles.note}>
+				{empty}
+			</Discord.Text>
+		);
+	}
+
+	function info(current: NonNullable<typeof guild>) {
+		const icon = getGuildIcon(current);
+
+		return (
+			<>
+				<View style={styles.hero}>
+					{icon ? <Image source={{ uri: icon }} style={styles.icon} /> : null}
+					<Discord.Text variant='heading-lg/bold'>{current.name}</Discord.Text>
+				</View>
+				{current.ownerId ? (
+					<Discord.TableRowGroup title={messages.OWNER}>
+						<PersonRow
+							id={current.ownerId}
+							person={getPerson(current.ownerId)}
+							onPress={() => open(current.ownerId as string)}
+						/>
+					</Discord.TableRowGroup>
+				) : null}
+				<Discord.TableRowGroup>
+					{getDetails(current, (tier, count) => format('BOOST_TIER', { tier, count })).map(
+						(detail) => {
 							const value =
 								'message' in detail
 									? (levels()[detail.message] ?? messages.UNKNOWN)
 									: detail.value;
 
 							return (
-								<ActionSheetRow
+								<Discord.TableRow
 									key={detail.key}
 									label={LABELS[detail.key]()}
 									subLabel={value}
-									icon={
-										copy ? <ActionSheetRow.Icon source={copy} /> : undefined
-									}
+									icon={copy ? <Discord.TableRow.Icon source={copy} /> : undefined}
 									onPress={() => {
 										metro.common.Clipboard.setString(value);
 										toasts.success('COPIED');
 									}}
 								/>
 							);
-						})
-					) : (
-						<ActionSheetRow label={messages.NOT_FOUND} />
+						},
 					)}
-				</ActionSheetRow.Group>
+				</Discord.TableRowGroup>
+			</>
+		);
+	}
+
+	return (
+		<ActionSheet scrollable>
+			<BottomSheetTitleHeader title={messages.SERVER_INFO} />
+			<ScrollView contentContainerStyle={styles.body}>
+				{guild ? <Discord.SegmentedControl state={state} /> : null}
+				{!guild ? (
+					<Discord.Text variant='text-sm/medium' color='text-muted' style={styles.note}>
+						{messages.NOT_FOUND}
+					</Discord.Text>
+				) : tab === 'info' ? (
+					info(guild)
+				) : tab === 'friends' ? (
+					people(friends, messages.NO_FRIENDS)
+				) : (
+					people(blocked, messages.NO_BLOCKED)
+				)}
 			</ScrollView>
 		</ActionSheet>
 	);
