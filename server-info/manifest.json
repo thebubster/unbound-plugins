@@ -4,11 +4,11 @@
 	"description": "Shows a server's owner, creation date, members, roles, boosts and more from its long-press menu.",
 	"authors": [
 		{
-			"name": "thebubster",
+			"name": "Bubster",
 			"id": "0"
 		}
 	],
-	"version": "1.1.2",
+	"version": "1.1.3",
 	"main": "index.js",
 	"icon": "CircleInformationIcon",
 	"unbound": {
