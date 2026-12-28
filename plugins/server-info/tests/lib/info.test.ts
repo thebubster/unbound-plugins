@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { createdAt, describeGuild } from '~/lib/info';
+import { createdAt, describeGuild, roleNames } from '~/lib/info';
 
 const boost = (tier: number, count: number) => `Level ${tier} (${count})`;
 
@@ -49,5 +49,18 @@ describe('describeGuild', () => {
 		expect(details).toContainEqual({ key: 'boosts', value: 'Level 1 (3)' });
 		expect(details).toContainEqual({ key: 'verification', message: 'VERIFICATION_2' });
 		expect(details).toContainEqual({ key: 'features', value: 'COMMUNITY, VANITY_URL' });
+	});
+});
+
+describe('roleNames', () => {
+	test('lists a member\'s roles highest first, without the everyone role', () => {
+		const roles = { g: { name: '@everyone', position: 0 }, a: { name: 'Low', position: 1 }, b: { name: 'High', position: 5 } };
+
+		expect(roleNames(['g', 'a', 'b', 'gone'], roles, 'g')).toEqual(['High', 'Low']);
+	});
+
+	test('is empty when the member or roles are not loaded', () => {
+		expect(roleNames(undefined, {}, 'g')).toEqual([]);
+		expect(roleNames(['a'], undefined, 'g')).toEqual([]);
 	});
 });

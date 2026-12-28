@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.0] - 2026-12-28
+
+### Added
+
+- Each person in the owner, Friends and Blocked lists shows their roles in the server under their name.
+
 ## [1.1.7] - 2026-12-28
 
 ### Fixed

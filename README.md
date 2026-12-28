@@ -15,7 +15,7 @@ To install, open Unbound → Plugins → **+** → **Install from URL** and past
 After Vencord's ServerInfo plugin. Long-press a server and pick **Server Info**:
 
 - **Info:** the server's icon, name, owner and details (ID, creation date, member, role and channel counts, boosts, vanity URL, verification, explicit content and 2FA levels, features). Tap a detail to copy it.
-- **Friends** and **Blocked:** which of your friends and blocked users are in the server. Tap anyone, or the owner, to open their profile.
+- **Friends** and **Blocked:** which of your friends and blocked users are in the server, with their roles. Tap anyone, or the owner, to open their profile.
 
 ## Development
 

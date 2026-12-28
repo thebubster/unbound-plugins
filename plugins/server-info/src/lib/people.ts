@@ -1,7 +1,7 @@
 import type { FluxUser } from '@unbound-app/api/flux';
 import { flux, metro } from '@unbound-app/api';
 
-import type { GuildRecord } from '~/lib/info';
+import { roleNames, type GuildRecord } from '~/lib/info';
 
 // UNKNOWN: Discord's relationship list and image helpers are not all in Unbound's typings.
 type RelationshipMap = Record<string, number> | Map<string, number>;
@@ -15,7 +15,13 @@ type Images = {
 	getGuildIconURL(guild: { id: string; icon: string | null; size?: number }): string | undefined;
 };
 
-export type Person = { id: string; name: string; username: string; avatar?: string };
+export type Person = {
+	id: string;
+	name: string;
+	username: string;
+	avatar?: string;
+	roles: string[];
+};
 
 const AVATAR_SIZE = 64;
 const ICON_SIZE = 128;
@@ -28,9 +34,10 @@ function images(): Images | undefined {
 /**
  * @description Reads a user as the sheet draws them: their friend nickname or global name, then `@username`.
  * @param userId The user's id.
+ * @param guild The server to read their roles in.
  * @returns The person, or `undefined` when Discord has not loaded the user.
  */
-export function getPerson(userId: string): Person | undefined {
+export function getPerson(userId: string, guild?: GuildRecord): Person | undefined {
 	const user = flux.getStore('User').getUser(userId);
 
 	if (!user) return undefined;
@@ -40,6 +47,9 @@ export function getPerson(userId: string): Person | undefined {
 		name: flux.getStore('Relationship').getNickname(user.id) || user.globalName || user.username,
 		username: user.username,
 		avatar: images()?.getUserAvatarURL(user, false, AVATAR_SIZE),
+		roles: guild
+			? roleNames(flux.getStore('GuildMember').getMember(guild.id, userId)?.roles, guild.roles, guild.id)
+			: [],
 	};
 }
 

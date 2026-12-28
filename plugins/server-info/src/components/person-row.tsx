@@ -16,9 +16,9 @@ export default function PersonRow({ person, id, onPress }: PersonRowProps) {
 	return (
 		<Discord.TableRow
 			label={person?.name ?? id}
-			subLabel={person ? `@${person.username}` : undefined}
+			subLabel={person ? [`@${person.username}`, person.roles.join(', ')].filter(Boolean).join('\n') : undefined}
 			labelLineClamp={1}
-			subLabelLineClamp={1}
+			subLabelLineClamp={3}
 			icon={
 				person?.avatar ? (
 					<Avatar source={{ uri: person.avatar }} size={AvatarSizes.SMALL} />
