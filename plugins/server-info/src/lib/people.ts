@@ -109,15 +109,48 @@ export function requestRelations(guildId: string, ownerId?: string): void {
 	]);
 }
 
+type ProfileSheet = { default?: unknown };
+type DefaultChannel = { getDefaultChannel?: (guildId: string) => { id: string } | undefined };
+
+// A server profile, with the user's roles, needs a channel of that server; Discord reads the server from it.
+function channelOf(guildId: string): string | undefined {
+	const selected = flux.getStore('SelectedChannel').getLastSelectedChannelId(guildId);
+
+	if (selected) return selected;
+
+	return (flux.getStore('GuildChannel') as DefaultChannel).getDefaultChannel?.(guildId)?.id;
+}
+
 /**
- * @description Opens a user's profile.
+ * @description Opens a user's profile as Discord shows it inside a server, with their roles and when they joined it.
  * @param userId The user's id.
  * @param guildId The server to show the profile in.
  */
 export function openProfile(userId: string, guildId: string): void {
 	// The profile lists roles only once Discord has the user's membership of this server.
 	requestMembersFor(guildId, [userId]);
-	metro.findByProps('showUserProfile')?.showUserProfile({ userId, guildId });
+
+	const sheet = metro.findByFilePath('modules/user_profile/native/UserProfileActionSheet.tsx') as
+		| ProfileSheet
+		| undefined;
+
+	if (!sheet?.default) {
+		metro.findByProps('showUserProfile')?.showUserProfile({ userId, guildId });
+
+		return;
+	}
+
+	metro.api.ActionSheets.openLazy(
+		Promise.resolve({ default: sheet.default }),
+		`UserProfile${userId}`,
+		{
+			userId,
+			guildId,
+			channelId: channelOf(guildId),
+			sourceAnalyticsLocations: ['avatar'],
+			openedAt: Date.now(),
+		},
+	);
 }
 
 /**

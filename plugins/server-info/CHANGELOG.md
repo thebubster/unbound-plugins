@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.6] - 2026-12-28
+
+### Fixed
+
+- Profiles open as Discord shows them inside the server, with roles and the date they joined it.
+
 ## [1.1.5] - 2026-12-28
 
 ### Fixed
