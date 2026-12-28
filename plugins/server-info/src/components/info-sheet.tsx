@@ -1,14 +1,14 @@
 import { BottomSheets, Discord, GorhomSheet } from '@unbound-app/api/metro/components';
 import { assets, flux, metro, toasts } from '@unbound-app/api';
 import { Dimensions, Image, View } from 'react-native';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { format, messages } from '@unbound-app/i18n';
 
 import useStyles from '~/components/info-sheet.style';
 import PersonRow from '~/components/person-row';
 import { getDetails, getGuild } from '~/lib/guild';
 import type { DetailKey } from '~/lib/info';
-import { getGuildIcon, getPerson, openProfile, relationsIn } from '~/lib/people';
+import { getGuildIcon, getPerson, loadUser, openProfile, relationsIn } from '~/lib/people';
 
 type Tab = 'info' | 'friends' | 'blocked';
 
@@ -65,6 +65,15 @@ export default function InfoSheet({ guildId, onClose }: InfoSheetProps) {
 		[flux.getStore('Relationship'), flux.getStore('GuildMember')],
 		() => relationsIn(guildId, 'blocked'),
 	);
+	// The owner is often not loaded; fetch them and redraw once the user store has them.
+	const owner = flux.useStore([flux.getStore('User')], () =>
+		guild?.ownerId ? flux.getStore('User').getUser(guild.ownerId) : undefined,
+	);
+
+	useEffect(() => {
+		if (guild?.ownerId && !owner) loadUser(guild.ownerId);
+	}, [guild?.ownerId, owner]);
+
 	const tabs: Tab[] = ['info', 'friends', 'blocked'];
 	const items = useMemo(
 		() => [

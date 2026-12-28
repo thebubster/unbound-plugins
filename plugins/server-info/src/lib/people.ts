@@ -77,3 +77,15 @@ export function relationsIn(guildId: string, kind: 'friends' | 'blocked'): strin
 export function openProfile(userId: string, guildId: string): void {
 	metro.findByProps('showUserProfile')?.showUserProfile({ userId, guildId });
 }
+
+/**
+ * @description Asks Discord for a user it has not loaded, so the user store fills in.
+ * @param userId The user's id.
+ */
+export async function loadUser(userId: string): Promise<void> {
+	try {
+		await metro.api.AsyncUsers.getUser(userId);
+	} catch (error) {
+		logger.warn(`Failed to load user ${userId}:`, error);
+	}
+}

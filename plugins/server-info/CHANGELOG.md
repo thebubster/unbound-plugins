@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.1] - 2026-12-28
+
+### Fixed
+
+- The owner row shows their name and avatar even when Discord had not loaded them, instead of their id.
 ## [1.1.0] - 2026-12-28
 
 ### Added
