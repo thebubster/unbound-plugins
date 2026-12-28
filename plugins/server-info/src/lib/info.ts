@@ -20,6 +20,8 @@ export type LevelMessage = `${LevelPrefix}_${number}`;
 
 export type Detail = { key: DetailKey; value: string } | { key: DetailKey; message: LevelMessage };
 
+export type RoleRecord = { name?: string; position?: number };
+
 /** The fields of Discord's guild record this plugin reads; Unbound types only `id`, `name`, `icon` and `ownerId`. */
 export type GuildRecord = {
 	id: string;
@@ -35,7 +37,7 @@ export type GuildRecord = {
 	premiumTier?: number;
 	premiumSubscriberCount?: number;
 	features?: Iterable<string>;
-	roles?: Record<string, unknown>;
+	roles?: Record<string, RoleRecord>;
 	joinedAt?: Date | string | null;
 };
 
@@ -138,4 +140,26 @@ export function describeGuild(
 	add('features', features.join(', '));
 
 	return details;
+}
+
+/**
+ * @description Names the roles a member holds, highest first, leaving out the everyone role.
+ * @param roleIds The member's role ids.
+ * @param roles The server's roles by id.
+ * @param guildId The server's id, which is also its everyone role's id.
+ * @returns The role names.
+ */
+export function roleNames(
+	roleIds: readonly string[] | undefined,
+	roles: Record<string, RoleRecord> | undefined,
+	guildId: string,
+): string[] {
+	if (!roleIds || !roles) return [];
+
+	return roleIds
+		.filter((id) => id !== guildId)
+		.map((id) => roles[id])
+		.filter((role): role is RoleRecord & { name: string } => Boolean(role?.name))
+		.sort((a, b) => (b.position ?? 0) - (a.position ?? 0))
+		.map((role) => role.name);
 }

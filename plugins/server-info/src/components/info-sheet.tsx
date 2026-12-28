@@ -103,7 +103,7 @@ export default function InfoSheet({ guildId, onClose }: InfoSheetProps) {
 		return ids.length ? (
 			<Discord.TableRowGroup>
 				{ids.map((id) => (
-					<PersonRow key={id} id={id} person={getPerson(id)} onPress={() => open(id)} />
+					<PersonRow key={id} id={id} person={getPerson(id, guild)} onPress={() => open(id)} />
 				))}
 			</Discord.TableRowGroup>
 		) : (
@@ -126,7 +126,7 @@ export default function InfoSheet({ guildId, onClose }: InfoSheetProps) {
 					<Discord.TableRowGroup title={messages.OWNER}>
 						<PersonRow
 							id={current.ownerId}
-							person={getPerson(current.ownerId)}
+							person={getPerson(current.ownerId, current)}
 							onPress={() => open(current.ownerId as string)}
 						/>
 					</Discord.TableRowGroup>
