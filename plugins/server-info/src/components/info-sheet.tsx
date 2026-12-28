@@ -74,7 +74,7 @@ export default function InfoSheet({ guildId, onClose }: InfoSheetProps) {
 		if (guild?.ownerId && !owner) loadUser(guild.ownerId);
 	}, [guild?.ownerId, owner]);
 
-	useEffect(() => requestRelations(guildId), [guildId]);
+	useEffect(() => requestRelations(guildId, guild?.ownerId), [guildId, guild?.ownerId]);
 
 	const tabs: Tab[] = ['info', 'friends', 'blocked'];
 	const items = useMemo(

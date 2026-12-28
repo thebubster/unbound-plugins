@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.5] - 2026-12-28
+
+### Fixed
+
+- Opening the owner or a friend asks Discord for their membership in the server first, so their profile shows their roles in large servers.
+
 ## [1.1.4] - 2026-12-28
 
 ### Changed
